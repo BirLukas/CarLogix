@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors } from '../constants/theme';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 
 interface StatusCardProps {
   title: string;
@@ -10,9 +9,7 @@ interface StatusCardProps {
 }
 
 export const StatusCard: React.FC<StatusCardProps> = ({ title, value, subtitle }) => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { theme } = useTheme();
 
   return (
     <View
@@ -28,7 +25,7 @@ export const StatusCard: React.FC<StatusCardProps> = ({ title, value, subtitle }
     >
       <Text style={[styles.title, { color: theme.textSecondary }]}>{title}</Text>
       <Text style={[styles.value, { color: theme.textPrimary }]}>{value}</Text>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      {subtitle ? <Text style={[styles.subtitle, { color: theme.accent }]}>{subtitle}</Text> : null}
     </View>
   );
 };
@@ -59,7 +56,6 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 12.5,
     marginTop: 4,
-    color: '#FF018F',
     fontWeight: '600',
   },
 });

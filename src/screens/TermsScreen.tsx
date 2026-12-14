@@ -1,13 +1,11 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '../constants/theme';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { VectorMeshBackground } from '../components';
 
 export const TermsScreen: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+  const { theme } = useTheme();
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.safeArea, { backgroundColor: theme.background }]}>

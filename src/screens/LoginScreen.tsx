@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,10 +13,9 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
-import { useAppColorScheme } from '../context/ThemeContext';
-import { VectorMeshBackground } from '../components';
+import { useTheme } from '../context/ThemeContext';
+import { BrandLogo, VectorMeshBackground } from '../components';
 
 interface LoginScreenProps {
   onNavigateToRegister: () => void;
@@ -25,9 +23,7 @@ interface LoginScreenProps {
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({ onNavigateToRegister, onBackToWelcome }) => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const { signIn, signInWithGoogle, isLoading } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -93,17 +89,26 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onNavigateToRegister, 
             </TouchableOpacity>
           )}
 
-          {/* Brand header with Neon Halo & CarLogix_Logo.png */}
+          {/* Brand header with Neon Halo & BrandLogo */}
           <View style={styles.brandHeader}>
             <View style={styles.haloGlowContainer}>
-              <View style={[styles.outerGlowCircle, { backgroundColor: isDark ? 'rgba(42, 12, 98, 0.8)' : 'rgba(255, 1, 143, 0.15)' }]} />
-              <View style={styles.badgeRing}>
-                <View style={styles.badgeInner}>
-                  <Image
-                    source={require('../../assets/CarLogix_Logo.png')}
-                    style={styles.logoImage}
-                    resizeMode="contain"
-                  />
+              <View
+                style={[
+                  styles.outerGlowCircle,
+                  {
+                    backgroundColor: isDark ? theme.badgeBg : theme.accentSoft,
+                    shadowColor: theme.accent,
+                  },
+                ]}
+              />
+              <View
+                style={[
+                  styles.badgeRing,
+                  { backgroundColor: theme.deepViolet, borderColor: theme.accent },
+                ]}
+              >
+                <View style={[styles.badgeInner, { backgroundColor: theme.inputBg }]}>
+                  <BrandLogo size={62} backgroundColor="transparent" />
                 </View>
               </View>
             </View>
@@ -192,7 +197,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onNavigateToRegister, 
 
             {/* Submit Button */}
             <TouchableOpacity
-              style={styles.submitButton}
+              style={[
+                styles.submitButton,
+                { backgroundColor: theme.accent, shadowColor: theme.accent },
+              ]}
               onPress={handleLogin}
               disabled={isLoading}
               activeOpacity={0.85}
@@ -235,7 +243,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onNavigateToRegister, 
           <View style={styles.footerSwitch}>
             <Text style={[styles.footerText, { color: theme.textSecondary }]}>Nemáte ještě účet? </Text>
             <TouchableOpacity onPress={onNavigateToRegister} activeOpacity={0.7}>
-              <Text style={styles.footerLink}>Zaregistrujte se</Text>
+              <Text style={[styles.footerLink, { color: theme.accent }]}>Zaregistrujte se</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -284,8 +292,6 @@ const styles = StyleSheet.create({
     width: 86,
     height: 86,
     borderRadius: 43,
-    backgroundColor: 'rgba(42, 12, 98, 0.8)',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.7,
     shadowRadius: 18,
@@ -296,9 +302,7 @@ const styles = StyleSheet.create({
     height: 78,
     borderRadius: 39,
     padding: 2,
-    backgroundColor: '#2A0C62',
     borderWidth: 1.5,
-    borderColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -306,15 +310,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 37,
-    backgroundColor: '#121118',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
     padding: 6,
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
   },
   brandTitle: {
     fontSize: 29,
@@ -330,10 +329,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: 'rgba(24, 22, 34, 0.95)',
     padding: 22,
-    shadowColor: '#2A0C62',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
@@ -373,8 +369,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#121118',
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 48,
@@ -389,11 +383,9 @@ const styles = StyleSheet.create({
   submitButton: {
     borderRadius: 12,
     height: 48,
-    backgroundColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 6,
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 14,
@@ -413,14 +405,12 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#2C2242',
   },
   dividerText: {
     marginHorizontal: 12,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1,
-    color: '#9CA3AF',
   },
   googleButton: {
     flexDirection: 'row',
@@ -429,8 +419,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#121118',
   },
   googleIcon: {
     marginRight: 10,
@@ -451,7 +439,6 @@ const styles = StyleSheet.create({
   footerLink: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#FF018F',
   },
 });
 

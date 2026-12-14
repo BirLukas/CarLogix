@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
 import {
   formatLogicalDate,
   formatOdometer,
@@ -24,15 +23,13 @@ import {
   VectorMeshBackground,
 } from '../components';
 import { useVehicle } from '../context/VehicleContext';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { FuelService, calculateFuelMetrics, parseStrictDecimal } from '../services/records';
 import { VehicleService } from '../services/vehicles';
 import { FuelEntry } from '../types';
 
 export const RefuelingScreen: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const { selectedVehicle, refreshVehicles } = useVehicle();
 
   const [entries, setEntries] = useState<FuelEntry[]>([]);
@@ -189,15 +186,15 @@ export const RefuelingScreen: React.FC = () => {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF018F" />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.accent} />
         }
       >
         {/* Header */}
         <View style={styles.header}>
           <View>
             <View style={styles.brandTagRow}>
-              <Text style={styles.brandTag}>CARLOGIX</Text>
-              <View style={styles.brandTagDot} />
+              <Text style={[styles.brandTag, { color: theme.accent }]}>CARLOGIX</Text>
+              <View style={[styles.brandTagDot, { backgroundColor: theme.accent }]} />
             </View>
             <Text style={[styles.title, { color: theme.textPrimary }]}>Tankování & Náklady</Text>
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -205,7 +202,7 @@ export const RefuelingScreen: React.FC = () => {
             </Text>
           </View>
           <TouchableOpacity
-            style={styles.addButton}
+            style={[styles.addButton, { backgroundColor: theme.accent, shadowColor: theme.accent }]}
             activeOpacity={0.85}
             onPress={openAddModal}
           >
@@ -231,10 +228,10 @@ export const RefuelingScreen: React.FC = () => {
           >
             <View style={styles.statBoxTop}>
               <View style={[styles.statIconBadge, { backgroundColor: theme.badgeBg, borderColor: theme.badgeBorder }]}>
-                <Ionicons name="speedometer-outline" size={20} color="#FF018F" />
+                <Ionicons name="speedometer-outline" size={20} color={theme.accent} />
               </View>
-              <View style={[styles.kpiChipPink, { backgroundColor: isDark ? 'rgba(255, 1, 143, 0.15)' : 'rgba(255, 1, 143, 0.1)' }]}>
-                <Text style={styles.kpiChipTextPink}>PRŮMĚR</Text>
+              <View style={[styles.kpiChipPink, { backgroundColor: theme.accentSoft }]}>
+                <Text style={[styles.kpiChipTextPink, { color: theme.accent }]}>PRŮMĚR</Text>
               </View>
             </View>
             <View style={styles.kpiValRow}>
@@ -242,7 +239,7 @@ export const RefuelingScreen: React.FC = () => {
                 {calculatedAvgConsumption !== null ? calculatedAvgConsumption.toFixed(1) : '—'}
               </Text>
               {calculatedAvgConsumption !== null && (
-                <Text style={styles.kpiValUnitPink}>l/100km</Text>
+                <Text style={[styles.kpiValUnitPink, { color: theme.accent }]}>l/100km</Text>
               )}
             </View>
             <Text style={[styles.statDesc, { color: theme.textSecondary }]}>
@@ -264,7 +261,7 @@ export const RefuelingScreen: React.FC = () => {
           >
             <View style={styles.statBoxTop}>
               <View style={[styles.statIconBadge, { backgroundColor: theme.badgeBg, borderColor: theme.badgeBorder }]}>
-                <Ionicons name="cash-outline" size={20} color="#FF018F" />
+                <Ionicons name="cash-outline" size={20} color={theme.accent} />
               </View>
               <View style={[styles.kpiChipGreen, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.12)' }]}>
                 <Text style={[styles.kpiChipTextGreen, { color: isDark ? '#34D399' : '#059669' }]}>EFEKTIVITA</Text>
@@ -275,7 +272,7 @@ export const RefuelingScreen: React.FC = () => {
                 {calculatedCostPerKm}
               </Text>
               {calculatedCostPerKm !== '—' && (
-                <Text style={styles.kpiValUnitPink}>Kč</Text>
+                <Text style={[styles.kpiValUnitPink, { color: theme.accent }]}>Kč</Text>
               )}
             </View>
             <Text style={[styles.statDesc, { color: theme.textSecondary }]}>Náklad na 1 km</Text>
@@ -296,7 +293,7 @@ export const RefuelingScreen: React.FC = () => {
         >
           <View style={styles.calcHeader}>
             <View style={[styles.calcIconBadge, { backgroundColor: theme.badgeBg }]}>
-              <Ionicons name="calculator-outline" size={17} color="#FF018F" />
+              <Ionicons name="calculator-outline" size={17} color={theme.accent} />
             </View>
             <Text style={[styles.calcTitle, { color: theme.textPrimary }]}>Kalkulačka nákladů na trasu</Text>
           </View>
@@ -327,13 +324,13 @@ export const RefuelingScreen: React.FC = () => {
             style={[
               styles.calcResult,
               {
-                backgroundColor: isDark ? 'rgba(42, 12, 98, 0.65)' : 'rgba(255, 1, 143, 0.08)',
-                borderColor: isDark ? 'rgba(255, 1, 143, 0.25)' : 'rgba(255, 1, 143, 0.2)',
+                backgroundColor: theme.badgeBg,
+                borderColor: theme.badgeBorder,
               },
             ]}
           >
             <Text style={[styles.resultLabel, { color: theme.textPrimary }]}>Odhadovaná cena trasy:</Text>
-            <Text style={styles.resultValue}>
+            <Text style={[styles.resultValue, { color: theme.accent }]}>
               {effectiveConsumption > 0 ? `${estimatedTripCost} Kč` : '0 Kč'}
             </Text>
           </View>
@@ -346,14 +343,14 @@ export const RefuelingScreen: React.FC = () => {
               Záznamy tankování
             </Text>
             <View style={[styles.countBadge, { backgroundColor: theme.badgeBg, borderColor: theme.badgeBorder }]}>
-              <Text style={styles.countBadgeText}>{entries.length}</Text>
+              <Text style={[styles.countBadgeText, { color: theme.accent }]}>{entries.length}</Text>
             </View>
           </View>
           <Text style={[styles.historySub, { color: theme.textSecondary }]}>Poslední aktivita</Text>
         </View>
 
         {isLoading ? (
-          <ActivityIndicator size="small" color="#FF018F" style={{ marginTop: 20 }} />
+          <ActivityIndicator size="small" color={theme.accent} style={{ marginTop: 20 }} />
         ) : entries.length === 0 ? (
           <View
             style={[
@@ -366,7 +363,7 @@ export const RefuelingScreen: React.FC = () => {
               },
             ]}
           >
-            <Ionicons name="water-outline" size={40} color="#FF018F" />
+            <Ionicons name="water-outline" size={40} color={theme.accent} />
             <Text style={[styles.emptyTitle, { color: theme.textPrimary }]}>Žádné záznamy o tankování</Text>
             <Text style={[styles.emptyDesc, { color: theme.textSecondary }]}>
               Zatím nemáte zaznamenané žádné tankování. Klepnutím na tlačítko + výše přidejte svůj první záznam.
@@ -388,7 +385,7 @@ export const RefuelingScreen: React.FC = () => {
             >
               <View style={styles.recordLeft}>
                 <View style={[styles.fuelIconBg, { backgroundColor: theme.badgeBg, borderColor: theme.badgeBorder }]}>
-                  <Ionicons name="water" size={20} color="#FF018F" />
+                  <Ionicons name="water" size={20} color={theme.accent} />
                 </View>
                 <View style={styles.recordMetaCol}>
                   <Text style={[styles.recordDate, { color: theme.textPrimary }]}>{item.date}</Text>
@@ -512,7 +509,7 @@ export const RefuelingScreen: React.FC = () => {
                 <Text style={[styles.modalButtonCancelText, { color: theme.textSecondary }]}>Zrušit</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalButtonSubmit, { backgroundColor: theme.accent }]}
+                style={[styles.modalButtonSubmit, { backgroundColor: theme.accent, shadowColor: theme.accent }]}
                 onPress={handleSaveEntry}
                 disabled={isSaving}
               >
@@ -553,7 +550,6 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   brandTag: {
-    color: '#FF018F',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1.2,
@@ -562,7 +558,6 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: 'rgba(255, 1, 143, 0.7)',
   },
   title: {
     fontSize: 25,
@@ -578,10 +573,8 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 15,
-    backgroundColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 12,
@@ -596,8 +589,6 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: 'rgba(24, 20, 34, 0.85)',
     padding: 14,
   },
   statBoxTop: {
@@ -610,20 +601,16 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(42, 12, 98, 0.7)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 1, 143, 0.25)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   kpiChipPink: {
-    backgroundColor: 'rgba(255, 1, 143, 0.15)',
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 10,
   },
   kpiChipTextPink: {
-    color: '#FF018F',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -653,7 +640,6 @@ const styles = StyleSheet.create({
   kpiValUnitPink: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#FF018F',
   },
   statDesc: {
     fontSize: 11.5,
@@ -663,8 +649,6 @@ const styles = StyleSheet.create({
   calculatorCard: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: 'rgba(24, 20, 34, 0.85)',
     padding: 16,
     marginBottom: 18,
   },
@@ -678,7 +662,6 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: 'rgba(255, 1, 143, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -702,14 +685,11 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 46,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#121118',
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingRight: 40,
     fontSize: 15,
     fontWeight: '600',
-    color: '#FFFFFF',
   },
   unitText: {
     position: 'absolute',
@@ -724,9 +704,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(42, 12, 98, 0.65)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 1, 143, 0.25)',
   },
   resultLabel: {
     fontSize: 12.5,
@@ -736,7 +714,6 @@ const styles = StyleSheet.create({
   resultValue: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#FF018F',
   },
   historyHeader: {
     flexDirection: 'row',
@@ -755,15 +732,12 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   countBadge: {
-    backgroundColor: 'rgba(42, 12, 98, 0.8)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 1, 143, 0.3)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
   },
   countBadgeText: {
-    color: '#FF018F',
     fontSize: 11,
     fontWeight: '800',
   },
@@ -774,8 +748,6 @@ const styles = StyleSheet.create({
   emptyCard: {
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#161320',
     padding: 28,
     alignItems: 'center',
     justifyContent: 'center',
@@ -799,8 +771,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#161320',
     padding: 14,
     marginBottom: 10,
   },
@@ -815,9 +785,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(42, 12, 98, 0.7)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 1, 143, 0.3)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -856,8 +824,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#181622',
     maxHeight: '85%',
     padding: 22,
   },
@@ -885,8 +851,6 @@ const styles = StyleSheet.create({
   modalInput: {
     height: 48,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#121118',
     borderRadius: 12,
     paddingHorizontal: 14,
     fontSize: 15,
@@ -915,8 +879,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#121118',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -928,10 +890,8 @@ const styles = StyleSheet.create({
     flex: 2,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 10,

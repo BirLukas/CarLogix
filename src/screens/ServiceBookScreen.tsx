@@ -15,8 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   formatLogicalDate,
   formatOdometer,
@@ -59,9 +58,7 @@ const DOC_TYPE_LABEL: Record<VehicleDocumentType, string> = {
 };
 
 export const ServiceBookScreen: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const { selectedVehicle, refreshVehicles } = useVehicle();
 
   const [activeTab, setActiveTab] = useState<'history' | 'blacklist' | 'documents'>('history');
@@ -509,7 +506,7 @@ export const ServiceBookScreen: React.FC = () => {
         <View style={styles.header}>
           <View>
             <View style={styles.brandRow}>
-              <Text style={styles.brandTag}>CARLOGIX • SERVIS</Text>
+              <Text style={[styles.brandTag, { color: theme.accent }]}>CARLOGIX • SERVIS</Text>
             </View>
             <Text style={[styles.title, { color: theme.textPrimary }]}>Servis & Údržba</Text>
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -517,7 +514,7 @@ export const ServiceBookScreen: React.FC = () => {
             </Text>
           </View>
           <TouchableOpacity
-            style={[styles.addButton, { backgroundColor: theme.neonPink }]}
+            style={[styles.addButton, { backgroundColor: theme.neonPink, shadowColor: theme.accent }]}
             activeOpacity={0.85}
             onPress={openAddModal}
           >
@@ -677,7 +674,7 @@ export const ServiceBookScreen: React.FC = () => {
               style={[
                 styles.blacklistWarningCard,
                 {
-                  backgroundColor: isDark ? '#2A0C6240' : 'rgba(239, 68, 68, 0.08)',
+                  backgroundColor: isDark ? `rgba(${theme.deepRgb}, 0.28)` : 'rgba(239, 68, 68, 0.08)',
                   borderColor: isDark ? theme.danger : 'rgba(239, 68, 68, 0.3)',
                 },
               ]}
@@ -805,7 +802,7 @@ export const ServiceBookScreen: React.FC = () => {
                 style={[
                   styles.scanBannerBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(255, 1, 143, 0.14)' : 'rgba(255, 1, 143, 0.08)',
+                    backgroundColor: isDark ? theme.accentSoft : theme.badgeBg,
                     borderColor: theme.neonPink,
                   },
                 ]}
@@ -1123,7 +1120,7 @@ export const ServiceBookScreen: React.FC = () => {
                 style={[
                   styles.scanBannerBtn,
                   {
-                    backgroundColor: isDark ? 'rgba(255, 1, 143, 0.14)' : 'rgba(255, 1, 143, 0.08)',
+                    backgroundColor: isDark ? theme.accentSoft : theme.badgeBg,
                     borderColor: theme.neonPink,
                   },
                 ]}
@@ -1275,7 +1272,7 @@ export const ServiceBookScreen: React.FC = () => {
             <Ionicons name="close" size={28} color="#FFFFFF" />
           </TouchableOpacity>
           {isLoadingPreview ? (
-            <ActivityIndicator size="large" color="#FF018F" />
+            <ActivityIndicator size="large" color={theme.accent} />
           ) : previewUri ? (
             <Image source={{ uri: previewUri }} style={styles.previewImage} resizeMode="contain" />
           ) : null}
@@ -1304,7 +1301,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   brandTag: {
-    color: '#FF018F',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1.2,
@@ -1322,10 +1318,8 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 15,
-    backgroundColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 12,
@@ -1617,7 +1611,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,

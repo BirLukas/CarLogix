@@ -16,8 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   StatusCard,
   CzechPlateInput,
@@ -60,9 +59,7 @@ const getFuelLabel = (fuelType: FuelType): string =>
 type ComplianceMode = 'scan' | 'manual' | 'later';
 
 export const GarageScreen: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const { user } = useAuth();
   const { vehicles, selectedVehicle, setSelectedVehicle, isLoading, refreshVehicles } = useVehicle();
 
@@ -806,7 +803,7 @@ export const GarageScreen: React.FC = () => {
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF018F" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.accent} />}
       >
         {/* Header */}
         <View style={styles.header}>
@@ -817,7 +814,7 @@ export const GarageScreen: React.FC = () => {
             <Text style={[styles.title, { color: theme.textPrimary }]}>Moje Garáž</Text>
           </View>
           <TouchableOpacity
-            style={styles.addButton}
+            style={[styles.addButton, { backgroundColor: theme.accent, shadowColor: theme.accent }]}
             onPress={() => {
               resetForm();
               setModalVisible(true);
@@ -1022,7 +1019,7 @@ export const GarageScreen: React.FC = () => {
             )}
 
             <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: theme.accent }]}
+              style={[styles.actionButton, { backgroundColor: theme.accent, shadowColor: theme.accent }]}
               onPress={() => {
                 resetForm();
                 setModalVisible(true);
@@ -1038,7 +1035,7 @@ export const GarageScreen: React.FC = () => {
             <Ionicons name="car-outline" size={64} color={theme.textSecondary} />
             <Text style={[styles.emptyText, { color: theme.textSecondary }]}>V garáži zatím nemáte žádné vozidlo.</Text>
             <TouchableOpacity
-              style={[styles.emptyActionButton, { backgroundColor: theme.accent }]}
+              style={[styles.emptyActionButton, { backgroundColor: theme.accent, shadowColor: theme.accent }]}
               onPress={() => {
                 resetForm();
                 setModalVisible(true);
@@ -1334,7 +1331,7 @@ export const GarageScreen: React.FC = () => {
             <Ionicons name="close" size={28} color="#FFFFFF" />
           </TouchableOpacity>
           {isLoadingPreview ? (
-            <ActivityIndicator size="large" color="#FF018F" />
+            <ActivityIndicator size="large" color={theme.accent} />
           ) : previewUri ? (
             <Image source={{ uri: previewUri }} style={styles.previewImage} resizeMode="contain" />
           ) : null}
@@ -1374,10 +1371,8 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 15,
-    backgroundColor: '#FF018F',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 12,
@@ -1386,11 +1381,8 @@ const styles = StyleSheet.create({
   heroCard: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#332352',
-    backgroundColor: 'rgba(24, 20, 34, 0.95)',
     padding: 18,
     marginBottom: 20,
-    shadowColor: '#2A0C62',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.5,
     shadowRadius: 18,
@@ -1407,7 +1399,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 1,
-    color: '#FF018F',
   },
   vehicleName: {
     fontSize: 22,
@@ -1577,7 +1568,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginTop: 16,
     width: '100%',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
@@ -1591,7 +1581,6 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     paddingHorizontal: 32,
     marginTop: 18,
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 12,

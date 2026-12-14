@@ -144,32 +144,32 @@ const MESH_EDGES: MeshEdge[] = [
 
 export const VectorMeshBackground: React.FC = () => {
   const { width, height } = useWindowDimensions();
-  const { isDark } = useTheme();
+  const { isDark, theme } = useTheme();
 
   const palette = useMemo(
     () =>
       isDark
         ? {
-            lineViolet: 'rgba(139, 92, 246, 0.16)',
-            linePink: 'rgba(255, 1, 143, 0.15)',
+            lineViolet: `rgba(${theme.deepRgb}, 0.45)`,
+            linePink: `rgba(${theme.accentRgb}, 0.16)`,
             lineNeutral: 'rgba(148, 163, 184, 0.09)',
-            nodeViolet: 'rgba(167, 139, 250, 0.48)',
-            nodePink: 'rgba(255, 1, 143, 0.55)',
+            nodeViolet: `rgba(${theme.accentRgb}, 0.35)`,
+            nodePink: `rgba(${theme.accentRgb}, 0.55)`,
             nodeNeutral: 'rgba(148, 163, 184, 0.28)',
-            ringViolet: 'rgba(139, 92, 246, 0.25)',
-            ringPink: 'rgba(255, 1, 143, 0.28)',
+            ringViolet: `rgba(${theme.accentRgb}, 0.2)`,
+            ringPink: `rgba(${theme.accentRgb}, 0.28)`,
           }
         : {
-            lineViolet: 'rgba(99, 102, 241, 0.12)',
-            linePink: 'rgba(255, 1, 143, 0.11)',
+            lineViolet: `rgba(${theme.deepRgb}, 0.14)`,
+            linePink: `rgba(${theme.accentRgb}, 0.12)`,
             lineNeutral: 'rgba(100, 116, 139, 0.09)',
-            nodeViolet: 'rgba(99, 102, 241, 0.34)',
-            nodePink: 'rgba(255, 1, 143, 0.36)',
+            nodeViolet: `rgba(${theme.deepRgb}, 0.32)`,
+            nodePink: `rgba(${theme.accentRgb}, 0.38)`,
             nodeNeutral: 'rgba(100, 116, 139, 0.22)',
-            ringViolet: 'rgba(99, 102, 241, 0.18)',
-            ringPink: 'rgba(255, 1, 143, 0.2)',
+            ringViolet: `rgba(${theme.deepRgb}, 0.18)`,
+            ringPink: `rgba(${theme.accentRgb}, 0.22)`,
           },
-    [isDark]
+    [isDark, theme.accentRgb, theme.deepRgb]
   );
 
   const computed = useMemo(() => {

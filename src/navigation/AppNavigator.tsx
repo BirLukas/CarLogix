@@ -1,13 +1,13 @@
 import React from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
+import { BrandLogo } from '../components';
 import {
   GarageScreen,
   RefuelingScreen,
@@ -24,9 +24,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const TabNavigator: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const insets = useSafeAreaInsets();
 
   // Dynamic bottom inset to prevent overlapping with system navigation buttons (e.g. Samsung 3-button bar)
@@ -37,11 +35,11 @@ const TabNavigator: React.FC = () => {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#FF018F',
+        tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: isDark ? '#9CA3AF' : '#64748B',
         tabBarStyle: {
-          backgroundColor: isDark ? '#160633' : theme.surface,
-          borderTopColor: isDark ? 'rgba(255, 1, 143, 0.25)' : theme.border,
+          backgroundColor: isDark ? theme.tabBarBg : theme.surface,
+          borderTopColor: isDark ? theme.badgeBorder : theme.border,
           borderTopWidth: 1,
           height: tabHeight,
           paddingBottom: bottomInset,
@@ -114,9 +112,7 @@ const TabNavigator: React.FC = () => {
 };
 
 export const AppNavigator: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const { isInitializing, isAuthenticated, isEmailVerified } = useAuth();
 
   const navigationTheme = {
@@ -127,25 +123,30 @@ export const AppNavigator: React.FC = () => {
       card: theme.surface,
       text: theme.textPrimary,
       border: theme.border,
-      primary: '#FF018F',
+      primary: theme.accent,
     },
   };
 
-  // 1. Initial loading splash (cold boot only) with CarLogix_Logo.png
+  // 1. Initial loading splash (cold boot only) with dynamic BrandLogo
   if (isInitializing) {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
-        <View style={styles.splashHalo}>
-          <View style={styles.splashInner}>
-            <Image
-              source={require('../../assets/CarLogix_Logo.png')}
-              style={styles.splashLogo}
-              resizeMode="contain"
-            />
+        <View
+          style={[
+            styles.splashHalo,
+            {
+              backgroundColor: theme.deepViolet,
+              borderColor: theme.accent,
+              shadowColor: theme.accent,
+            },
+          ]}
+        >
+          <View style={[styles.splashInner, { backgroundColor: theme.inputBg }]}>
+            <BrandLogo size={72} backgroundColor="transparent" />
           </View>
         </View>
         <Text style={[styles.appName, { color: theme.textPrimary }]}>CarLogix</Text>
-        <ActivityIndicator size="large" color="#FF018F" style={{ marginTop: 24 }} />
+        <ActivityIndicator size="large" color={theme.accent} style={{ marginTop: 24 }} />
       </View>
     );
   }
@@ -205,13 +206,10 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: '#2A0C62',
     borderWidth: 2,
-    borderColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.6,
     shadowRadius: 18,
@@ -222,15 +220,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 42,
-    backgroundColor: '#121118',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
     padding: 6,
-  },
-  splashLogo: {
-    width: '100%',
-    height: '100%',
   },
   appName: {
     fontSize: 28,

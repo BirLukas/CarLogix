@@ -1,15 +1,12 @@
 import React from 'react';
 import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Colors } from '../constants/theme';
 import { StatusCard } from '../components';
 import { OBDService } from '../services/obd';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 
 export const HomeScreen: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const obdStatus = OBDService.getStatus();
 
   return (

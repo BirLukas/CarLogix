@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
-  Image,
   PanResponder,
   Platform,
   StyleSheet,
@@ -13,9 +12,8 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
-import { useAppColorScheme } from '../context/ThemeContext';
-import { VectorMeshBackground } from '../components';
+import { useTheme } from '../context/ThemeContext';
+import { BrandLogo, VectorMeshBackground } from '../components';
 
 export interface WelcomeScreenProps {
   onStartJourney: () => void;
@@ -81,9 +79,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   onStartJourney,
   onNavigateToLogin,
 }) => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -272,13 +268,18 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       {/* Top Header */}
       <View style={styles.header}>
         <View style={styles.brandRow}>
-          {/* Circular badge with CarLogix_Logo.png and neon glow */}
-          <View style={styles.logoBadge}>
-            <Image
-              source={require('../../assets/CarLogix_Logo.png')}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
+          {/* Circular badge with dynamic BrandLogo and neon glow */}
+          <View
+            style={[
+              styles.logoBadge,
+              {
+                backgroundColor: theme.violetGlow,
+                borderColor: theme.pinkGlow,
+                shadowColor: theme.accent,
+              },
+            ]}
+          >
+            <BrandLogo size={32} backgroundColor="transparent" />
           </View>
           <Text style={[styles.brandName, { color: theme.textPrimary }]}>CarLogix</Text>
         </View>
@@ -306,7 +307,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         >
           {/* Clean Hero Icon */}
           <View style={styles.iconContainer}>
-            <Ionicons name={currentSlide.iconName} size={80} color="#FF018F" />
+            <Ionicons name={currentSlide.iconName} size={80} color={theme.accent} />
           </View>
 
           {/* Clean Typography: Title & Description */}
@@ -346,7 +347,13 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                   style={[
                     styles.dot,
                     isActive
-                      ? styles.dotActive
+                      ? [
+                          styles.dotActive,
+                          {
+                            backgroundColor: theme.accent,
+                            shadowColor: theme.accent,
+                          },
+                        ]
                       : [
                           styles.dotInactive,
                           {
@@ -364,7 +371,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
         {/* Primary Button */}
         <TouchableOpacity
-          style={styles.primaryButton}
+          style={[
+            styles.primaryButton,
+            { backgroundColor: theme.accent, shadowColor: theme.accent },
+          ]}
           onPress={onStartJourney}
           activeOpacity={0.85}
         >
@@ -385,7 +395,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         >
           <Text style={[styles.loginPromptText, { color: theme.textSecondary }]}>
             Máš už účet?{' '}
-            <Text style={styles.loginHighlightText}>Přihlásit se</Text>
+            <Text style={[styles.loginHighlightText, { color: theme.accent }]}>Přihlásit se</Text>
           </Text>
         </TouchableOpacity>
       </View>
@@ -417,22 +427,15 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(42, 12, 98, 0.6)',
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 1, 143, 0.45)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
     elevation: 4,
     overflow: 'hidden',
     padding: 2,
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
   },
   brandName: {
     fontSize: 22,
@@ -506,8 +509,6 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: 24,
-    backgroundColor: '#FF018F',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.6,
     shadowRadius: 8,
@@ -520,11 +521,9 @@ const styles = StyleSheet.create({
   primaryButton: {
     height: 52,
     borderRadius: 16,
-    backgroundColor: '#FF018F',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4,
     shadowRadius: 14,
@@ -550,6 +549,5 @@ const styles = StyleSheet.create({
   },
   loginHighlightText: {
     fontWeight: '800',
-    color: '#FF018F',
   },
 });

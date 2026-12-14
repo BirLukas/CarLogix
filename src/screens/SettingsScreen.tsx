@@ -15,10 +15,11 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation';
 import { useAuth } from '../context/AuthContext';
+import { ACCENT_PALETTES, AccentPaletteId } from '../constants/theme';
 import { ThemePreference, useTheme } from '../context/ThemeContext';
 import { useOBD } from '../context/OBDContext';
 import { TelemetrySource } from '../services/obd';
-import { VectorMeshBackground } from '../components';
+import { BrandLogo, VectorMeshBackground } from '../components';
 
 type SettingsNavProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -49,7 +50,14 @@ const THEME_OPTIONS: Array<{
 ];
 
 export const SettingsScreen: React.FC = () => {
-  const { isDark, theme, themePreference, setThemePreference } = useTheme();
+  const {
+    isDark,
+    theme,
+    themePreference,
+    setThemePreference,
+    accentPalette,
+    setAccentPalette,
+  } = useTheme();
   const navigation = useNavigation<SettingsNavProp>();
   const { user, signOut } = useAuth();
   const { source, status, savedAdapter, setSource } = useOBD();
@@ -57,6 +65,10 @@ export const SettingsScreen: React.FC = () => {
   const [isMechanicMode, setIsMechanicMode] = useState(user?.isMechanic || false);
   const [workshopName, setWorkshopName] = useState(user?.workshopName || 'Autoservis Černík');
   const [isThemeExpanded, setIsThemeExpanded] = useState(false);
+  const [isAccentExpanded, setIsAccentExpanded] = useState(false);
+
+  const activePaletteMeta =
+    ACCENT_PALETTES.find((p) => p.id === accentPalette) ?? ACCENT_PALETTES[0];
 
   const handleSelectTelemetrySource = async (nextSource: TelemetrySource) => {
     if (nextSource === source) return;
@@ -123,9 +135,18 @@ export const SettingsScreen: React.FC = () => {
           ]}
         >
           <View style={styles.profileRow}>
-            {/* Avatar with #FF018F / #2A0C62 Neon Halo */}
-            <View style={styles.avatarHalo}>
-              <View style={styles.avatarInner}>
+            {/* Avatar with dynamic Neon Halo */}
+            <View
+              style={[
+                styles.avatarHalo,
+                {
+                  backgroundColor: theme.deepViolet,
+                  borderColor: theme.accent,
+                  shadowColor: theme.accent,
+                },
+              ]}
+            >
+              <View style={[styles.avatarInner, { backgroundColor: theme.inputBg }]}>
                 <Text style={styles.avatarText}>{initials}</Text>
               </View>
             </View>
@@ -194,7 +215,7 @@ export const SettingsScreen: React.FC = () => {
             <Switch
               value={isMechanicMode}
               onValueChange={handleToggleMechanic}
-              trackColor={{ false: theme.border, true: '#FF018F' }}
+              trackColor={{ false: theme.border, true: theme.accent }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -255,10 +276,10 @@ export const SettingsScreen: React.FC = () => {
                   backgroundColor:
                     source === 'ble'
                       ? isDark
-                        ? 'rgba(255, 1, 143, 0.16)'
-                        : 'rgba(255, 1, 143, 0.09)'
+                        ? theme.accentSoft
+                        : theme.badgeBg
                       : theme.inputBg,
-                  borderColor: source === 'ble' ? '#FF018F' : theme.border,
+                  borderColor: source === 'ble' ? theme.accent : theme.border,
                 },
               ]}
               onPress={() => handleSelectTelemetrySource('ble')}
@@ -267,12 +288,12 @@ export const SettingsScreen: React.FC = () => {
               <Ionicons
                 name="bluetooth"
                 size={16}
-                color={source === 'ble' ? '#FF018F' : theme.textSecondary}
+                color={source === 'ble' ? theme.accent : theme.textSecondary}
               />
               <Text
                 style={[
                   styles.telemetryModeBtnText,
-                  { color: source === 'ble' ? '#FF018F' : theme.textPrimary },
+                  { color: source === 'ble' ? theme.accent : theme.textPrimary },
                 ]}
               >
                 BLE Adaptér
@@ -286,10 +307,10 @@ export const SettingsScreen: React.FC = () => {
                   backgroundColor:
                     source === 'mock'
                       ? isDark
-                        ? 'rgba(255, 1, 143, 0.16)'
-                        : 'rgba(255, 1, 143, 0.09)'
+                        ? theme.accentSoft
+                        : theme.badgeBg
                       : theme.inputBg,
-                  borderColor: source === 'mock' ? '#FF018F' : theme.border,
+                  borderColor: source === 'mock' ? theme.accent : theme.border,
                 },
               ]}
               onPress={() => handleSelectTelemetrySource('mock')}
@@ -298,12 +319,12 @@ export const SettingsScreen: React.FC = () => {
               <Ionicons
                 name="hardware-chip-outline"
                 size={16}
-                color={source === 'mock' ? '#FF018F' : theme.textSecondary}
+                color={source === 'mock' ? theme.accent : theme.textSecondary}
               />
               <Text
                 style={[
                   styles.telemetryModeBtnText,
-                  { color: source === 'mock' ? '#FF018F' : theme.textPrimary },
+                  { color: source === 'mock' ? theme.accent : theme.textPrimary },
                 ]}
               >
                 Simulační režim
@@ -334,14 +355,14 @@ export const SettingsScreen: React.FC = () => {
             },
           ]}
         >
-          {/* Row 1: Barevný motiv (rozklikávací) */}
+          {/* Row 1: Režim zobrazení (světlý / tmavý / systém) */}
           <TouchableOpacity
             style={styles.settingRowDivided}
             onPress={() => setIsThemeExpanded((prev) => !prev)}
             activeOpacity={0.7}
           >
             <View style={styles.settingTextGroup}>
-              <Text style={[styles.settingLabel, { color: theme.textPrimary }]}>Barevný motiv</Text>
+              <Text style={[styles.settingLabel, { color: theme.textPrimary }]}>Režim zobrazení</Text>
               <Text style={[styles.settingSub, { color: theme.textSecondary }]}>
                 {getThemeSubtitle()}
               </Text>
@@ -357,7 +378,7 @@ export const SettingsScreen: React.FC = () => {
                       : 'sunny'
                   }
                   size={18}
-                  color="#FF018F"
+                  color={theme.accent}
                 />
               </View>
               <Ionicons
@@ -380,10 +401,10 @@ export const SettingsScreen: React.FC = () => {
                       {
                         backgroundColor: isSelected
                           ? isDark
-                            ? 'rgba(255, 1, 143, 0.12)'
-                            : 'rgba(255, 1, 143, 0.08)'
+                            ? theme.accentSoft
+                            : theme.badgeBg
                           : theme.inputBg,
-                        borderColor: isSelected ? '#FF018F' : theme.border,
+                        borderColor: isSelected ? theme.accent : theme.border,
                       },
                     ]}
                     onPress={() => setThemePreference(option.value)}
@@ -394,9 +415,9 @@ export const SettingsScreen: React.FC = () => {
                         styles.themeOptionIconWrap,
                         {
                           backgroundColor: isSelected
-                            ? '#FF018F'
+                            ? theme.accent
                             : isDark
-                            ? 'rgba(42, 12, 98, 0.45)'
+                            ? `rgba(${theme.deepRgb}, 0.5)`
                             : 'rgba(100, 116, 139, 0.12)',
                         },
                       ]}
@@ -411,7 +432,7 @@ export const SettingsScreen: React.FC = () => {
                       <Text
                         style={[
                           styles.themeOptionTitle,
-                          { color: isSelected ? '#FF018F' : theme.textPrimary },
+                          { color: isSelected ? theme.accent : theme.textPrimary },
                         ]}
                       >
                         {option.label}
@@ -423,7 +444,109 @@ export const SettingsScreen: React.FC = () => {
                     <Ionicons
                       name={isSelected ? 'radio-button-on' : 'radio-button-off'}
                       size={20}
-                      color={isSelected ? '#FF018F' : theme.textSecondary}
+                      color={isSelected ? theme.accent : theme.textSecondary}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
+
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+          {/* Row 2: Barevné schéma (Akcent + dynamické logo) */}
+          <TouchableOpacity
+            style={styles.settingRowDivided}
+            onPress={() => setIsAccentExpanded((prev) => !prev)}
+            activeOpacity={0.7}
+          >
+            <View style={styles.settingTextGroup}>
+              <Text style={[styles.settingLabel, { color: theme.textPrimary }]}>Barevné schéma</Text>
+              <Text style={[styles.settingSub, { color: theme.textSecondary }]}>
+                {activePaletteMeta.name} • přebarví rozhraní i logo
+              </Text>
+            </View>
+            <View style={styles.themeRightGroup}>
+              <View
+                style={[
+                  styles.accentMiniBadge,
+                  {
+                    backgroundColor: activePaletteMeta.previewSecondary,
+                    borderColor: activePaletteMeta.previewPrimary,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.accentMiniDot,
+                    { backgroundColor: activePaletteMeta.previewPrimary },
+                  ]}
+                />
+              </View>
+              <Ionicons
+                name={isAccentExpanded ? 'chevron-up' : 'chevron-down'}
+                size={19}
+                color={theme.textSecondary}
+              />
+            </View>
+          </TouchableOpacity>
+
+          {isAccentExpanded && (
+            <View style={[styles.themePickerContainer, { borderTopColor: theme.border }]}>
+              {ACCENT_PALETTES.map((palette) => {
+                const isSelected = accentPalette === palette.id;
+                return (
+                  <TouchableOpacity
+                    key={palette.id}
+                    style={[
+                      styles.themeOptionRow,
+                      {
+                        backgroundColor: isSelected
+                          ? isDark
+                            ? theme.accentSoft
+                            : theme.badgeBg
+                          : theme.inputBg,
+                        borderColor: isSelected ? theme.accent : theme.border,
+                      },
+                    ]}
+                    onPress={() => setAccentPalette(palette.id as AccentPaletteId)}
+                    activeOpacity={0.75}
+                  >
+                    <View
+                      style={[
+                        styles.paletteLogoPreview,
+                        {
+                          borderColor: palette.previewPrimary,
+                          backgroundColor: '#1A1A1A',
+                        },
+                      ]}
+                    >
+                      <BrandLogo
+                        size={30}
+                        accentColor={palette.previewPrimary}
+                        fillColor={palette.previewSecondary}
+                        backgroundColor="transparent"
+                      />
+                    </View>
+                    <View style={styles.themeOptionTextGroup}>
+                      <View style={styles.paletteNameRow}>
+                        <Text
+                          style={[
+                            styles.themeOptionTitle,
+                            { color: isSelected ? theme.accent : theme.textPrimary },
+                          ]}
+                        >
+                          {palette.name}
+                        </Text>
+                      </View>
+                      <Text style={[styles.themeOptionDesc, { color: theme.textSecondary }]}>
+                        {palette.description}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={21}
+                      color={isSelected ? theme.accent : theme.textSecondary}
                     />
                   </TouchableOpacity>
                 );
@@ -454,7 +577,7 @@ export const SettingsScreen: React.FC = () => {
           style={[
             styles.signOutBtn,
             {
-              backgroundColor: isDark ? 'rgba(42, 12, 98, 0.3)' : 'rgba(239, 68, 68, 0.08)',
+              backgroundColor: isDark ? `rgba(${theme.deepRgb}, 0.3)` : 'rgba(239, 68, 68, 0.08)',
               borderColor: isDark ? 'rgba(239, 68, 68, 0.45)' : 'rgba(239, 68, 68, 0.25)',
             },
           ]}
@@ -477,6 +600,14 @@ export const SettingsScreen: React.FC = () => {
             },
           ]}
         >
+          <View
+            style={[
+              styles.aboutLogoWrap,
+              { borderColor: theme.accent, backgroundColor: '#1A1A1A' },
+            ]}
+          >
+            <BrandLogo size={40} backgroundColor="transparent" />
+          </View>
           <View style={styles.aboutRow}>
             <Text style={[styles.appName, { color: theme.textPrimary }]}>CarLogix v0.1.0</Text>
           </View>
@@ -518,11 +649,8 @@ const styles = StyleSheet.create({
   profileCard: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#332352',
-    backgroundColor: 'rgba(35, 30, 44, 0.95)',
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#2A0C62',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.5,
     shadowRadius: 16,
@@ -538,12 +666,9 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     padding: 2,
-    backgroundColor: '#2A0C62',
     borderWidth: 1.5,
-    borderColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.45,
     shadowRadius: 10,
@@ -553,7 +678,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 28,
-    backgroundColor: '#1E1432',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -638,11 +762,36 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: 'rgba(42, 12, 98, 0.7)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 1, 143, 0.35)',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  accentMiniBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  accentMiniDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+  },
+  paletteLogoPreview: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  paletteNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   themePickerContainer: {
     borderTopWidth: 1,
@@ -747,8 +896,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.45)',
-    backgroundColor: 'rgba(42, 12, 98, 0.3)',
     marginBottom: 16,
   },
   btnIcon: {
@@ -763,15 +910,22 @@ const styles = StyleSheet.create({
   aboutBox: {
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#2B253B',
-    backgroundColor: '#1D1B22',
     padding: 18,
     alignItems: 'center',
     marginTop: 2,
-    shadowColor: '#2A0C62',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 14,
+  },
+  aboutLogoWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+    overflow: 'hidden',
   },
   aboutRow: {
     flexDirection: 'row',

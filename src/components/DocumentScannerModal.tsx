@@ -12,8 +12,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 
 function readUriAsBase64(uri: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -60,9 +59,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
   onClose,
   onCapture,
 }) => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { theme } = useTheme();
 
   const cameraRef = useRef<CameraView | null>(null);
   const [permission, requestPermission] = useCameraPermissions();
@@ -176,7 +173,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
           </View>
           <TouchableOpacity
             onPress={() => setTorchOn((v) => !v)}
-            style={[styles.iconBtn, torchOn && { backgroundColor: 'rgba(255, 1, 143, 0.35)' }]}
+            style={[styles.iconBtn, torchOn && { backgroundColor: theme.accentBorder }]}
             hitSlop={10}
           >
             <Ionicons name={torchOn ? 'flash' : 'flash-outline'} size={22} color="#FFFFFF" />
@@ -186,11 +183,11 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
         {/* Camera viewport or permission prompt */}
         {!permission ? (
           <View style={styles.centerBox}>
-            <ActivityIndicator size="large" color="#FF018F" />
+            <ActivityIndicator size="large" color={theme.accent} />
           </View>
         ) : !permission.granted ? (
           <View style={styles.centerBox}>
-            <Ionicons name="camera-outline" size={56} color="#FF018F" />
+            <Ionicons name="camera-outline" size={56} color={theme.accent} />
             <Text style={styles.permTitle}>Přístup k fotoaparátu</Text>
             <Text style={styles.permDesc}>
               Pro skenování faktur, dokladů STK a fotodokumentaci dílů povolte přístup ke kameře, nebo vyberte snímek či PDF soubor.
@@ -223,10 +220,10 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
             />
             {/* Document framing guide */}
             <View pointerEvents="none" style={styles.guideFrame}>
-              <View style={[styles.corner, styles.cornerTL]} />
-              <View style={[styles.corner, styles.cornerTR]} />
-              <View style={[styles.corner, styles.cornerBL]} />
-              <View style={[styles.corner, styles.cornerBR]} />
+              <View style={[styles.corner, styles.cornerTL, { borderColor: theme.accent }]} />
+              <View style={[styles.corner, styles.cornerTR, { borderColor: theme.accent }]} />
+              <View style={[styles.corner, styles.cornerBL, { borderColor: theme.accent }]} />
+              <View style={[styles.corner, styles.cornerBR, { borderColor: theme.accent }]} />
             </View>
           </View>
         )}
@@ -240,13 +237,13 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.shutterOuter}
+              style={[styles.shutterOuter, { borderColor: theme.accent }]}
               onPress={handleTakePhoto}
               disabled={isCapturing}
               activeOpacity={0.8}
             >
               <View style={styles.shutterInner}>
-                {isCapturing && <ActivityIndicator color="#FF018F" />}
+                {isCapturing && <ActivityIndicator color={theme.accent} />}
               </View>
             </TouchableOpacity>
 
@@ -316,7 +313,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 28,
     height: 28,
-    borderColor: '#FF018F',
   },
   cornerTL: { top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 10 },
   cornerTR: { top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 10 },
@@ -347,7 +343,6 @@ const styles = StyleSheet.create({
     height: 74,
     borderRadius: 37,
     borderWidth: 4,
-    borderColor: '#FF018F',
     alignItems: 'center',
     justifyContent: 'center',
   },

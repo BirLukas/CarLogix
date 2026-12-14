@@ -10,8 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
-import { useAppColorScheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { useOBD } from '../context/OBDContext';
 import { MockDrivingScenario, OBDConnectionState } from '../services/obd';
 import { VectorMeshBackground } from '../components';
@@ -45,9 +44,7 @@ function getStatusMeta(state: OBDConnectionState): { label: string; color: strin
 }
 
 export const TelemetryScreen: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
 
   const {
     source,
@@ -199,7 +196,7 @@ export const TelemetryScreen: React.FC = () => {
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flex: 1, paddingRight: 10 }}>
-            <Text style={styles.brandTag}>CARLOGIX • TELEMETRIE</Text>
+            <Text style={[styles.brandTag, { color: theme.accent }]}>CARLOGIX • TELEMETRIE</Text>
             <Text style={[styles.title, { color: isHudMode ? '#FFFFFF' : theme.textPrimary }]}>
               OBD-II Cluster
             </Text>
@@ -218,7 +215,7 @@ export const TelemetryScreen: React.FC = () => {
                 backgroundColor: isHudMode ? theme.neonPink : theme.card,
                 borderColor: isHudMode ? theme.neonPink : theme.cardBorder,
               },
-              isHudMode && styles.hudButtonActiveGlow,
+              isHudMode && [styles.hudButtonActiveGlow, { shadowColor: theme.accent }],
             ]}
             onPress={() => setIsHudMode(!isHudMode)}
             activeOpacity={0.8}
@@ -244,11 +241,14 @@ export const TelemetryScreen: React.FC = () => {
           <View
             style={[
               styles.hudBanner,
-              { backgroundColor: isDark ? '#2A0C6240' : 'rgba(255, 1, 143, 0.12)' },
+              {
+                backgroundColor: isDark ? `rgba(${theme.deepRgb}, 0.35)` : theme.accentSoft,
+                borderColor: theme.accent,
+              },
             ]}
           >
-            <Ionicons name="sparkles" size={14} color="#FF018F" />
-            <Text style={styles.hudBannerText}>
+            <Ionicons name="sparkles" size={14} color={theme.accent} />
+            <Text style={[styles.hudBannerText, { color: theme.accent }]}>
               REŽIM ZRCADLENÍ (HUD) – Položte telefon na palubní desku pod čelní sklo
             </Text>
           </View>
@@ -283,7 +283,7 @@ export const TelemetryScreen: React.FC = () => {
                 {
                   backgroundColor: isHudMode ? '#0B0A12' : theme.card,
                   borderColor: isHudMode ? theme.neonPink : theme.cardBorder,
-                  shadowColor: isHudMode ? '#FF018F' : theme.shadowColor,
+                  shadowColor: isHudMode ? theme.accent : theme.shadowColor,
                   shadowOpacity: isHudMode ? 0.35 : theme.shadowOpacity,
                 },
                 styles.gaugeCardGlow,
@@ -307,7 +307,7 @@ export const TelemetryScreen: React.FC = () => {
                 {
                   backgroundColor: isHudMode ? '#0B0A12' : theme.card,
                   borderColor: isHudMode ? theme.neonPink : theme.cardBorder,
-                  shadowColor: isHudMode ? '#FF018F' : theme.shadowColor,
+                  shadowColor: isHudMode ? theme.accent : theme.shadowColor,
                   shadowOpacity: isHudMode ? 0.35 : theme.shadowOpacity,
                 },
                 styles.gaugeCardGlow,
@@ -417,8 +417,8 @@ export const TelemetryScreen: React.FC = () => {
                       backgroundColor:
                         source === 'ble'
                           ? isDark
-                            ? 'rgba(255, 1, 143, 0.16)'
-                            : 'rgba(255, 1, 143, 0.1)'
+                            ? theme.accentSoft
+                            : theme.badgeBg
                           : theme.inputBg,
                       borderColor: source === 'ble' ? theme.neonPink : theme.border,
                     },
@@ -448,8 +448,8 @@ export const TelemetryScreen: React.FC = () => {
                       backgroundColor:
                         source === 'mock'
                           ? isDark
-                            ? 'rgba(255, 1, 143, 0.16)'
-                            : 'rgba(255, 1, 143, 0.1)'
+                            ? theme.accentSoft
+                            : theme.badgeBg
                           : theme.inputBg,
                       borderColor: source === 'mock' ? theme.neonPink : theme.border,
                     },
@@ -578,7 +578,7 @@ export const TelemetryScreen: React.FC = () => {
                                 {dev.name}
                               </Text>
                               {dev.isLikelyOBD && (
-                                <View style={styles.obdTag}>
+                                <View style={[styles.obdTag, { backgroundColor: theme.accent }]}>
                                   <Text style={styles.obdTagText}>OBD-II</Text>
                                 </View>
                               )}
@@ -616,7 +616,7 @@ export const TelemetryScreen: React.FC = () => {
                         <TouchableOpacity
                           style={[
                             styles.primaryBtn,
-                            { backgroundColor: isPolling ? (isDark ? theme.deepViolet : '#2A0C62') : theme.neonPink },
+                            { backgroundColor: isPolling ? theme.deepViolet : theme.neonPink },
                           ]}
                           onPress={togglePolling}
                           activeOpacity={0.8}
@@ -942,7 +942,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   brandTag: {
-    color: '#FF018F',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 1.2,
@@ -978,7 +977,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   hudButtonActiveGlow: {
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.5,
     shadowRadius: 10,
@@ -994,14 +992,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderColor: '#FF018F',
     borderWidth: 1,
     padding: 12,
     borderRadius: 12,
     marginBottom: 16,
   },
   hudBannerText: {
-    color: '#FF018F',
     fontSize: 12,
     fontWeight: '700',
     textAlign: 'center',
@@ -1228,7 +1224,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   obdTag: {
-    backgroundColor: '#FF018F',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,

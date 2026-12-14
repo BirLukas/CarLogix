@@ -4,7 +4,6 @@ import {
   Alert,
   AppState,
   AppStateStatus,
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,15 +13,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
-import { useAppColorScheme } from '../context/ThemeContext';
-import { VectorMeshBackground } from '../components';
+import { useTheme } from '../context/ThemeContext';
+import { BrandLogo, VectorMeshBackground } from '../components';
 
 export const EmailVerificationScreen: React.FC = () => {
-  const colorScheme = useAppColorScheme();
-  const isDark = colorScheme === 'dark';
-  const theme = isDark ? Colors.dark : Colors.light;
+  const { isDark, theme } = useTheme();
   const {
     user,
     checkEmailVerification,
@@ -114,14 +110,23 @@ export const EmailVerificationScreen: React.FC = () => {
         {/* Verification Icon Box with CarLogix Logo */}
         <View style={styles.centerSection}>
           <View style={styles.haloGlowContainer}>
-            <View style={[styles.outerGlowCircle, { backgroundColor: isDark ? 'rgba(42, 12, 98, 0.8)' : 'rgba(255, 1, 143, 0.15)' }]} />
-            <View style={styles.badgeRing}>
-              <View style={styles.badgeInner}>
-                <Image
-                  source={require('../../assets/CarLogix_Logo.png')}
-                  style={styles.logoImage}
-                  resizeMode="contain"
-                />
+            <View
+              style={[
+                styles.outerGlowCircle,
+                {
+                  backgroundColor: isDark ? theme.badgeBg : theme.accentSoft,
+                  shadowColor: theme.accent,
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.badgeRing,
+                { backgroundColor: theme.deepViolet, borderColor: theme.accent },
+              ]}
+            >
+              <View style={[styles.badgeInner, { backgroundColor: theme.inputBg }]}>
+                <BrandLogo size={62} backgroundColor="transparent" />
               </View>
             </View>
           </View>
@@ -132,14 +137,14 @@ export const EmailVerificationScreen: React.FC = () => {
           </Text>
 
           <View style={[styles.emailBadge, { backgroundColor: theme.inputBg, borderColor: theme.border }]}>
-            <Ionicons name="mail" size={16} color="#FF018F" />
+            <Ionicons name="mail" size={16} color={theme.accent} />
             <Text style={[styles.emailText, { color: theme.textPrimary }]}>{user?.email || 'Váš e-mail'}</Text>
           </View>
         </View>
 
         {/* Informative Hint about White Screen in Browser */}
         <View style={[styles.infoBanner, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-          <Ionicons name="information-circle-outline" size={20} color="#FF018F" style={styles.infoBannerIcon} />
+          <Ionicons name="information-circle-outline" size={20} color={theme.accent} style={styles.infoBannerIcon} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.infoBannerTitle, { color: theme.textPrimary }]}>
               Bílá stránka v prohlížeči po potvrzení?
@@ -153,7 +158,7 @@ export const EmailVerificationScreen: React.FC = () => {
         {/* Feedback Alert */}
         {feedbackMessage && (
           <View style={[styles.feedbackBox, { backgroundColor: theme.card, borderColor: theme.border }]}>
-            <Ionicons name="information-circle" size={20} color="#FF018F" />
+            <Ionicons name="information-circle" size={20} color={theme.accent} />
             <Text style={[styles.feedbackText, { color: theme.textPrimary }]}>{feedbackMessage}</Text>
           </View>
         )}
@@ -161,7 +166,7 @@ export const EmailVerificationScreen: React.FC = () => {
         {/* Action Buttons */}
         <View style={styles.actionsSection}>
           <TouchableOpacity
-            style={[styles.primaryButton, { backgroundColor: theme.accent }]}
+            style={[styles.primaryButton, { backgroundColor: theme.accent, shadowColor: theme.accent }]}
             onPress={handleCheck}
             disabled={isChecking}
             activeOpacity={0.8}
@@ -197,7 +202,7 @@ export const EmailVerificationScreen: React.FC = () => {
             </TouchableOpacity>
 
             {showManualLogin && (
-              <View style={styles.manualLoginContent}>
+              <View style={[styles.manualLoginContent, { borderTopColor: theme.border }]}>
                 <Text style={[styles.manualLoginDesc, { color: theme.textSecondary }]}>
                   Pokud jste v e-mailu již klikli na odkaz, zadejte heslo a aplikace se ihned odemkne:
                 </Text>
@@ -298,8 +303,6 @@ const styles = StyleSheet.create({
     width: 86,
     height: 86,
     borderRadius: 43,
-    backgroundColor: 'rgba(42, 12, 98, 0.8)',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.7,
     shadowRadius: 18,
@@ -310,9 +313,7 @@ const styles = StyleSheet.create({
     height: 78,
     borderRadius: 39,
     padding: 2,
-    backgroundColor: '#2A0C62',
     borderWidth: 1.5,
-    borderColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -320,15 +321,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 37,
-    backgroundColor: '#121118',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
     padding: 6,
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
   },
   title: {
     fontSize: 26,
@@ -398,10 +394,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: 50,
     borderRadius: 14,
-    backgroundColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF018F',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 14,
@@ -415,8 +409,6 @@ const styles = StyleSheet.create({
   manualLoginCard: {
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#181622',
     padding: 14,
   },
   manualLoginHeader: {
@@ -440,7 +432,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#2C2242',
   },
   manualLoginDesc: {
     fontSize: 12,
@@ -451,8 +442,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#121118',
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 44,
@@ -465,7 +454,6 @@ const styles = StyleSheet.create({
   manualLoginBtn: {
     height: 44,
     borderRadius: 10,
-    backgroundColor: '#FF018F',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -479,8 +467,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#2C2242',
-    backgroundColor: '#181622',
     justifyContent: 'center',
     alignItems: 'center',
   },
