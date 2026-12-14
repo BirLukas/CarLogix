@@ -127,6 +127,11 @@ export interface OBDLiveMetrics {
   coolantTemp: number;
   mapPressure?: number;
   mafAirFlow?: number;
+  intakeAirTemp?: number;
+  throttlePosition?: number;
+  engineLoad?: number;
+  batteryVoltage?: number;
   currentConsumptionLPer100Km?: number;
   idleConsumptionLPerHour?: number;
+  timestamp?: number;
 }

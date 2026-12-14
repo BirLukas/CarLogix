@@ -18,7 +18,14 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -51,6 +58,14 @@
         "expo-image-picker",
         {
           "photosPermission": "Aplikace CarLogix potřebuje přístup k fotogalerii pro nahrání faktur a dokumentů vozidla."
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": ["central"],
+          "bluetoothAlwaysPermission": "Aplikace CarLogix potřebuje přístup k Bluetooth pro komunikaci s diagnostickým adaptérem OBD-II (Vgate iCar Pro)."
         }
       ]
     ]

@@ -16,6 +16,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation';
 import { useAuth } from '../context/AuthContext';
 import { ThemePreference, useTheme } from '../context/ThemeContext';
+import { useOBD } from '../context/OBDContext';
+import { TelemetrySource } from '../services/obd';
 import { VectorMeshBackground } from '../components';
 
 type SettingsNavProp = NativeStackNavigationProp<RootStackParamList>;
@@ -50,10 +52,16 @@ export const SettingsScreen: React.FC = () => {
   const { isDark, theme, themePreference, setThemePreference } = useTheme();
   const navigation = useNavigation<SettingsNavProp>();
   const { user, signOut } = useAuth();
+  const { source, status, savedAdapter, setSource } = useOBD();
 
   const [isMechanicMode, setIsMechanicMode] = useState(user?.isMechanic || false);
   const [workshopName, setWorkshopName] = useState(user?.workshopName || 'Autoservis Černík');
   const [isThemeExpanded, setIsThemeExpanded] = useState(false);
+
+  const handleSelectTelemetrySource = async (nextSource: TelemetrySource) => {
+    if (nextSource === source) return;
+    await setSource(nextSource);
+  };
 
   const getThemeSubtitle = () => {
     if (themePreference === 'system') {
@@ -209,6 +217,104 @@ export const SettingsScreen: React.FC = () => {
                 placeholderTextColor={theme.textSecondary}
               />
             </View>
+          )}
+        </View>
+
+        {/* OBD-II & Telemetry Source (FR8) */}
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>OBD-II TELEMETRIE</Text>
+        </View>
+
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: theme.card,
+              borderColor: theme.cardBorder,
+              shadowColor: theme.shadowColor,
+              shadowOpacity: theme.shadowOpacity,
+            },
+          ]}
+        >
+          <View style={styles.settingTextGroup}>
+            <Text style={[styles.settingLabel, { color: theme.textPrimary }]}>Zdroj telemetrie</Text>
+            <Text style={[styles.settingSub, { color: theme.textSecondary }]}>
+              {source === 'mock'
+                ? 'Simulační režim (Mock OBD) pro testování a obhajobu bez vozidla'
+                : savedAdapter
+                ? `BLE adaptér • Poslední: ${savedAdapter.name}`
+                : 'Bluetooth Low Energy 4.0 (Vgate iCar Pro / ELM327)'}
+            </Text>
+          </View>
+
+          <View style={styles.telemetryModeRow}>
+            <TouchableOpacity
+              style={[
+                styles.telemetryModeBtn,
+                {
+                  backgroundColor:
+                    source === 'ble'
+                      ? isDark
+                        ? 'rgba(255, 1, 143, 0.16)'
+                        : 'rgba(255, 1, 143, 0.09)'
+                      : theme.inputBg,
+                  borderColor: source === 'ble' ? '#FF018F' : theme.border,
+                },
+              ]}
+              onPress={() => handleSelectTelemetrySource('ble')}
+              activeOpacity={0.75}
+            >
+              <Ionicons
+                name="bluetooth"
+                size={16}
+                color={source === 'ble' ? '#FF018F' : theme.textSecondary}
+              />
+              <Text
+                style={[
+                  styles.telemetryModeBtnText,
+                  { color: source === 'ble' ? '#FF018F' : theme.textPrimary },
+                ]}
+              >
+                BLE Adaptér
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.telemetryModeBtn,
+                {
+                  backgroundColor:
+                    source === 'mock'
+                      ? isDark
+                        ? 'rgba(255, 1, 143, 0.16)'
+                        : 'rgba(255, 1, 143, 0.09)'
+                      : theme.inputBg,
+                  borderColor: source === 'mock' ? '#FF018F' : theme.border,
+                },
+              ]}
+              onPress={() => handleSelectTelemetrySource('mock')}
+              activeOpacity={0.75}
+            >
+              <Ionicons
+                name="hardware-chip-outline"
+                size={16}
+                color={source === 'mock' ? '#FF018F' : theme.textSecondary}
+              />
+              <Text
+                style={[
+                  styles.telemetryModeBtnText,
+                  { color: source === 'mock' ? '#FF018F' : theme.textPrimary },
+                ]}
+              >
+                Simulační režim
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {source === 'ble' && !status.bleAvailable && (
+            <Text style={[styles.bleHintText, { color: theme.warning }]}>
+              Nativní BLE vyžaduje Development Build / APK (v Expo Go použijte Simulační režim).
+            </Text>
           )}
         </View>
 
@@ -588,6 +694,31 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: '#2D2A36',
+  },
+  telemetryModeRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 12,
+  },
+  telemetryModeBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  telemetryModeBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  bleHintText: {
+    fontSize: 11.5,
+    marginTop: 9,
+    lineHeight: 16,
   },
   workshopInputBox: {
     marginTop: 12,

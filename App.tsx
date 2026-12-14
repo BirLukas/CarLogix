@@ -6,6 +6,7 @@ import { AppNavigator } from './src/navigation';
 import { AuthProvider } from './src/context/AuthContext';
 import { VehicleProvider } from './src/context/VehicleContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { OBDProvider } from './src/context/OBDContext';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -17,7 +18,9 @@ const AppContent: React.FC = () => {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <AuthProvider>
         <VehicleProvider>
-          <AppNavigator />
+          <OBDProvider>
+            <AppNavigator />
+          </OBDProvider>
         </VehicleProvider>
       </AuthProvider>
     </>
